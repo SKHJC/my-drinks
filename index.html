@@ -1,132 +1,3 @@
-<!DOCTYPE html>
-<html lang="zh-TW">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>飲料紀錄</title>
-    <style>
-        body { font-family: -apple-system, sans-serif; padding: 15px; background: #f4f7f6; line-height: 1.5; color: #333; }
-        .card { background: white; padding: 20px; border-radius: 12px; border: 1px solid #ddd; box-shadow: 0 4px 10px rgba(0,0,0,0.05); max-width: 550px; margin: auto; margin-bottom: 20px; }
-        h2, h3 { color: #2c3e50; margin-top: 0; border-left: 4px solid #4CAF50; padding-left: 10px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
-        
-        label { display: block; margin-top: 12px; font-weight: bold; font-size: 0.9em; color: #666; }
-        input, select, textarea { width: 100%; padding: 12px; margin: 8px 0; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; font-size: 16px; background: #fff; }
-        .price-group, .size-group, .discount-group { display: flex; gap: 8px; align-items: flex-end; }
-        
-        input:disabled { background-color: #f0f0f0; color: #999; cursor: not-allowed; }
-        .checkbox-label { display: flex; align-items: center; gap: 8px; margin: 10px 0; cursor: pointer; font-size: 0.95em; font-weight: bold; }
-        .checkbox-label input { width: 20px; height: 20px; margin: 0; }
-
-        button#submitBtn { background: #4CAF50; color: white; border: none; padding: 15px; width: 100%; border-radius: 8px; cursor: pointer; font-size: 16px; font-weight: bold; margin-top: 10px; }
-        .view-all-btn { background: #fff; color: #4CAF50; border: 2px solid #4CAF50; padding: 10px; width: 100%; border-radius: 8px; cursor: pointer; font-weight: bold; margin-bottom: 15px; transition: 0.3s; }
-        .view-all-btn.active { background: #4CAF50; color: #fff; }
-
-        .calendar-picker { background: #fff; padding: 15px; border-radius: 12px; margin-bottom: 15px; border: 1px solid #eee; }
-        .month-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
-        .month-btn { padding: 12px 5px; background: #fdfdfd; border: 1px solid #eee; color: #666; cursor: pointer; text-align: center; border-radius: 8px; font-size: 1em; }
-        .month-btn.active { background: #4CAF50; color: #fff; font-weight: bold; border-color: #4CAF50; }
-
-        .record-entry { background: #fff; border: 1px solid #ddd; margin-top: 10px; border-radius: 8px; overflow: hidden; }
-        .record-summary { padding: 12px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; font-size: 0.95em; }
-        .record-details { display: none; padding: 15px; background: #fafafa; border-top: 1px solid #eee; font-size: 0.9em; }
-        
-        /* 雙排佈局樣式 */
-        .all-item { border-bottom: 1px solid #eee; padding: 12px 0; }
-        .all-item-info { color: #2c3e50; font-size: 0.95em; display: block; width: 100%; word-break: break-all; }
-        .all-item-sub { display: flex; align-items: center; margin-top: 6px; flex-wrap: wrap; gap: 5px; }
-        
-        .small-meta { font-size: 0.8em; color: #888; }
-        .price-meta { font-size: 0.9em; color: #333; margin-right: auto; }
-        
-        /* 價格顯示優化 */
-        .old-price { text-decoration: line-through; color: #999; margin-right: 4px; font-weight: normal; }
-        .disc-text { color: #e74c3c; font-size: 0.85em; margin-right: 4px; font-weight: bold; }
-        .final-price { color: #000; font-weight: bold; }
-        
-        .count-badge { background: #e8f5e9; color: #2e7d32; padding: 2px 6px; border-radius: 4px; font-size: 0.85em; font-weight: bold; margin-left: 5px; }
-        
-        .all-btn-group { display: flex; gap: 5px; margin-left: auto; }
-        .mini-btn { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 0.8em; cursor: pointer; border: 1px solid; background: #fff; }
-        .mini-edit { color: #3498db; border-color: #3498db; }
-        .mini-del { color: #e74c3c; border-color: #e74c3c; }
-
-        .history-group-divider { border-top: 2px solid #ddd; margin: 15px 0 5px 0; padding-top: 5px; color: #4CAF50; font-weight: bold; font-size: 0.85em; }
-        .detail-item { margin-bottom: 8px; display: flex; border-bottom: 1px dashed #eee; padding-bottom: 4px; }
-        .detail-label { color: #888; width: 90px; flex-shrink: 0; font-weight: bold; }
-        .reorder-highlight { color: #e67e22; font-weight: bold; background: #fff3e0; padding: 2px 8px; border-radius: 4px; display: inline-block; margin-top: 5px; }
-        
-        .year-stats { background: #f9f9f9; padding: 10px 15px; border-radius: 8px; margin-bottom: 15px; font-size: 0.95em; color: #444; border: 1px solid #eee; line-height: 1.8; }
-        .year-stats b { color: #2e7d32; }
-
-        .btn-group { display: flex; gap: 8px; margin-top: 15px; }
-        .edit-btn, .del-btn { cursor: pointer; border: 1px solid #3498db; padding: 6px 12px; border-radius: 6px; flex: 1; text-align: center; font-size: 0.85em; }
-        .edit-btn { color: #3498db; }
-        .del-btn { color: #e74c3c; border-color: #e74c3c; }
-    </style>
-</head>
-<body>
-
-<div class="card">
-    <h2 id="formTitle">🥤 飲料紀錄</h2>
-    <input type="hidden" id="editRowId">
-    <label>日期</label><input type="date" id="date">
-    <label>店家名稱</label><input type="text" id="shopInput" list="shopList" placeholder="例如：林三茶研所" onchange="autoCheckReorder()"><datalist id="shopList"></datalist>
-    <label>飲料名稱</label><input type="text" id="drinkName" placeholder="例如：黃金烏龍拿鐵" onchange="autoCheckReorder()">
-    
-    <div class="size-group">
-        <div style="flex:3"><label>容量大小</label><select id="size">
-            <optgroup label="一般手搖飲"><option value="大杯(L/700ml)">大杯 (L/700ml)</option><option value="中杯(M/500ml)">中杯 (M/500ml)</option><option value="小杯(S/360ml)">小杯 (S/360ml)</option><option value="特大杯(XL/1000cc)">特大杯 (XL/1000cc)</option><option value="瓶裝">瓶裝</option></optgroup>
-            <optgroup label="品牌專屬分享瓶"><option value="麻古分享瓶(960ml)">麻古分享瓶 (960ml)</option><option value="大苑子分享瓶(960ml)">大苑子分享瓶 (960ml)</option><option value="TEA TOP分享瓶(1L)">TEA TOP分享瓶 (1L)</option><option value="老賴分享瓶(2L)">老賴分享瓶 (2L)</option></optgroup>
-            <optgroup label="咖啡/超商/速食店"><option value="特大杯(約660ml)">特大杯 (約660ml)</option><option value="大杯(約480ml)">大杯 (約480ml)</option><option value="中杯(約360ml)">中杯 (約360ml)</option><option value="小杯(約240ml)">小杯 (約240ml)</option></optgroup>
-        </select></div>
-        <div style="flex:1"><label>杯數</label><input type="number" id="count" value="1" min="1"></div>
-    </div>
-
-    <label>額外加料</label><input type="text" id="toppingInput" placeholder="例如：粉條、珍珠">
-    <label>購買方式</label><select id="orderMethod"><option value="店取">店取</option><option value="外送">外送</option><option value="UberEats">UberEats</option><option value="Foodpanda">Foodpanda</option><option value="其他人請客">其他人請客</option><option value="內用">內用</option></select>
-
-    <label class="checkbox-label"><input type="checkbox" id="isCombo" onchange="toggleCombo(this.checked)"> 🍱 附餐飲料 (價格凍結)</label>
-
-    <div class="price-group">
-        <div style="flex:2"><label>原價</label><input type="number" id="price" placeholder="金額" oninput="calculateFinalPrice()"></div>
-        <div style="flex:1"><label>幣值</label><select id="currency"><option value="NTD">NTD</option><option value="USD">USD</option><option value="JPY">JPY</option><option value="KRW">KRW</option></select></div>
-    </div>
-
-    <div class="discount-group">
-        <div style="flex:1"><label>折扣方式</label><select id="discountType" onchange="calculateFinalPrice()"><option value="none">無折扣</option><option value="minus">折抵金額</option><option value="percent">打折(折)</option></select></div>
-        <div style="flex:1"><label>折扣值</label><input type="number" id="discountValue" placeholder="例: 5 或 9" oninput="calculateFinalPrice()"></div>
-    </div>
-    <div id="finalPriceShow" style="font-size:0.85em; color:#2e7d32; margin-top:5px; font-weight:bold; display:none;">計算結果：<span id="finalValue">0</span></div>
-
-    <label>糖 (甜度)</label><select id="sugar"><option value="不可調整">不可調整</option><option value="正常糖">正常糖</option><option value="少糖(7分)">少糖(7分)</option><option value="半糖(5分)">半糖(5分)</option><option value="微糖(3分)">微糖(3分)</option><option value="無糖">無糖</option></select>
-    <label>冰 (冰塊)</label><select id="ice"><option value="不可調整">不可調整</option><option value="正常冰">正常冰</option><option value="少冰">少冰</option><option value="微冰">微冰</option><option value="去冰">去冰</option><option value="完全去冰">完全去冰</option><option value="常溫">常溫</option><option value="熱">熱</option></select>
-    <label>星等評分</label><select id="rating"><option value="5">⭐⭐⭐⭐⭐</option><option value="4">⭐⭐⭐⭐</option><option value="3">⭐⭐⭐</option><option value="2">⭐⭐</option><option value="1">⭐</option></select>
-    <label class="checkbox-label"><input type="checkbox" id="reorder"> <b>是否會回購</b></label>
-    <label>簡評</label><textarea id="comment" rows="2" placeholder="詳細心得..."></textarea>
-    <button onclick="submitData()" id="submitBtn">送出記錄</button>
-</div>
-
-<div class="card">
-    <h3 onclick="toggleModule('historyModule')">📅 歷史紀錄 <span>▼</span></h3>
-    <div id="historyModule" class="module-content" style="display: block;">
-        <div id="yearStatsDisplay" class="year-stats"></div>
-        <button id="toggleViewBtn" class="view-all-btn" onclick="toggleViewMode()">顯示所有飲料紀錄 (條列總覽)</button>
-        <div id="calendarPickerWrap">
-            <div class="calendar-picker">
-                <div class="year-selector-wrap" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
-                    <select id="yearSelect" style="width:auto; margin:0;" onchange="renderHistory()"></select>
-                    <span style="font-size: 0.9em; color: #999;">年份篩選</span>
-                </div>
-                <div class="month-grid" id="monthGrid"></div>
-            </div>
-        </div>
-        <div id="historyRecords"></div>
-    </div>
-</div>
-
-<div class="card"><h3 onclick="toggleModule('bestModule')">🧡 好喝清單 <span>▼</span></h3><div id="bestModule" class="module-content"><div id="bestRecords"></div></div></div>
-<div class="card"><h3 onclick="toggleModule('shopModule')">🏬 依店家篩選 <span>▼</span></h3><div id="shopModule" class="module-content"><select id="shopSelect" onchange="filterByShop(this.value)"><option value="">選擇店家...</option></select><div id="shopRecords" style="margin-top:15px;"></div></div></div>
-
 <script>
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzvMpikBJ2YRM8HCuuXj_VDUDE5Und3_vRBeYOwNy-7MulUCLIv3aGdLEMj7PrVCz8/exec";
     let allData = [];
@@ -165,6 +36,7 @@
 
     function initYearSelect() {
         const select = document.getElementById('yearSelect');
+        select.innerHTML = "";
         const currentYear = new Date().getFullYear();
         for(let y = currentYear - 5; y <= 2045; y++) {
             let opt = document.createElement('option');
@@ -176,6 +48,7 @@
 
     function initMonthGrid() {
         const grid = document.getElementById('monthGrid');
+        grid.innerHTML = "";
         for (let i = 1; i <= 12; i++) {
             let btn = document.createElement('button');
             btn.className = 'month-btn';
@@ -190,7 +63,10 @@
         const statsEl = document.getElementById('yearStatsDisplay');
         const statsMap = {};
         allData.slice(1).forEach(r => {
-            const year = new Date(r[0]).getFullYear();
+            if (!r[0]) return;
+            const d = new Date(r[0]);
+            if (isNaN(d.getTime())) return;
+            const year = d.getFullYear();
             const count = parseInt(r[13]) || 1;
             statsMap[year] = (statsMap[year] || 0) + count;
         });
@@ -199,15 +75,33 @@
         statsEl.innerHTML = html || "尚無統計資料";
     }
 
-    fetch(SCRIPT_URL).then(res => res.json()).then(data => {
-        allData = data;
-        initYearSelect();
-        initMonthGrid();
-        refreshMetadata();
-        renderHistory();
-        renderBestList();
-        updateYearStats();
-    });
+    // 先初始化年份與月份按鈕，避免等待網路時畫面空蕩蕩
+    initYearSelect();
+    initMonthGrid();
+    document.getElementById('historyRecords').innerHTML = "<p style='text-align:center;color:#999;padding:20px;'>☁️ 正在讀取雲端紀錄...</p>";
+
+    fetch(SCRIPT_URL)
+        .then(res => {
+            if (!res.ok) throw new Error("網路回應異常 (" + res.status + ")");
+            return res.json();
+        })
+        .then(data => {
+            // 保留標題列(第0列)，並過濾掉日期或飲料名稱為空的異常空白列
+            if (Array.isArray(data) && data.length > 0) {
+                allData = [data[0], ...data.slice(1).filter(r => r[0] && r[1])];
+            } else {
+                allData = [];
+            }
+            refreshMetadata();
+            renderHistory();
+            renderBestList();
+            updateYearStats();
+        })
+        .catch(err => {
+            console.error(err);
+            document.getElementById('historyRecords').innerHTML = 
+                `<p style='text-align:center;color:#e74c3c;padding:20px;'>⚠️ 無法讀取試算表資料<br><small>請檢查 Apps Script 部署權限是否設為「所有人」，或網址是否正確。</small></p>`;
+        });
 
     function toggleViewMode() {
         isAllViewMode = !isAllViewMode;
@@ -217,7 +111,6 @@
         renderHistory();
     }
 
-    // 重寫價格顯示組件
     function getRichPriceHtml(origPrice, currency, discType, discVal) {
         if (origPrice == 0) return "套餐附餐";
         if (!discType || discType === "none" || !discVal) return `<span class="final-price">${origPrice} ${currency}</span>`;
@@ -234,7 +127,8 @@
         const target = document.getElementById('historyRecords');
         const year = parseInt(document.getElementById('yearSelect').value);
         let filtered = isAllViewMode ? allData.slice(1) : allData.slice(1).filter(r => {
-            let d = new Date(r[0]); return d.getFullYear() === year && (d.getMonth() + 1) === selectedMonth;
+            let d = new Date(r[0]); 
+            return !isNaN(d.getTime()) && d.getFullYear() === year && (d.getMonth() + 1) === selectedMonth;
         });
         filtered.sort((a, b) => new Date(b[0]) - new Date(a[0]));
         target.innerHTML = filtered.length ? "" : "<p style='text-align:center;color:#999;padding:20px;'>尚無紀錄</p>";
@@ -278,7 +172,7 @@
                     <div class="detail-item"><span class="detail-label">糖冰組合：</span><span>${r[3]} / ${r[4]}</span></div>
                     <div class="detail-item"><span class="detail-label">容量大小：</span><span>${r[12] || '未記錄'}</span></div>
                     <div class="detail-item"><span class="detail-label">額外加料：</span><span>${r[5] || '無'}</span></div>
-                    <div class="detail-item"><span class="detail-label">星等評分：</span><span>${"⭐".repeat(r[7])}</span></div>
+                    <div class="detail-item"><span class="detail-label">星等評分：</span><span>${"⭐".repeat(r[7] || 0)}</span></div>
                     ${r[8]==="是" ? '<div class="reorder-highlight">【會回購】</div>' : ''}
                     <div style="margin-top:10px; background:#fff; padding:10px; border-radius:6px; border:1px solid #ddd;">${r[9] || '無備註'}</div>
                     <div class="btn-group"><div class="edit-btn" onclick="startEdit(${idx})">編輯</div><div class="del-btn" onclick="deleteRecord(${idx})">刪除</div></div>
@@ -299,7 +193,7 @@
         const target = document.getElementById('bestRecords');
         const best = allData.slice(1).filter(r => r[7] >= 4);
         target.innerHTML = best.length ? "" : "<p style='text-align:center;color:#999;padding:20px;'>尚無高分評價</p>";
-        best.reverse().forEach(r => target.innerHTML += `<div class="best-item"><b>${r[2]}</b> - ${r[1]} (${"⭐".repeat(r[7])})</div>`);
+        best.reverse().forEach(r => target.innerHTML += `<div class="best-item"><b>${r[2]}</b> - ${r[1]} (${"⭐".repeat(r[7] || 0)})</div>`);
     }
 
     function filterByShop(shop) {
@@ -376,5 +270,3 @@
         window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 </script>
-</body>
-</html>
